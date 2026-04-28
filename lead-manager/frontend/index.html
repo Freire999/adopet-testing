@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">⚡</span>
+          <span class="logo-text">Lead Manager</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="#" class="nav-item" data-page="leads">
+          <span class="nav-icon">👥</span> Leads
+        </a>
+        <a href="#" class="nav-item" data-page="novo-lead">
+          <span class="nav-icon">➕</span> Novo Lead
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="ai-badge">🤖 Powered by Claude AI</div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <!-- Page: Dashboard -->
+      <div id="page-dashboard" class="page active">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <p class="page-subtitle">Visão geral dos seus leads</p>
+        </div>
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card stat-total">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-total">-</div>
+              <div class="stat-label">Total de Leads</div>
+            </div>
+          </div>
+          <div class="stat-card stat-novos">
+            <div class="stat-icon">🆕</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-novos">-</div>
+              <div class="stat-label">Novos</div>
+            </div>
+          </div>
+          <div class="stat-card stat-contato">
+            <div class="stat-icon">💬</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-contato">-</div>
+              <div class="stat-label">Em Contato</div>
+            </div>
+          </div>
+          <div class="stat-card stat-respondidos">
+            <div class="stat-icon">✉️</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-respondidos">-</div>
+              <div class="stat-label">Respondidos</div>
+            </div>
+          </div>
+          <div class="stat-card stat-convertidos">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-convertidos">-</div>
+              <div class="stat-label">Convertidos</div>
+            </div>
+          </div>
+          <div class="stat-card stat-perdidos">
+            <div class="stat-icon">❌</div>
+            <div class="stat-info">
+              <div class="stat-value" id="stat-perdidos">-</div>
+              <div class="stat-label">Perdidos</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2>Leads Recentes</h2>
+          <button class="btn btn-primary" onclick="navigateTo('leads')">Ver todos</button>
+        </div>
+        <div id="leads-recentes"></div>
+      </div>
+
+      <!-- Page: Leads -->
+      <div id="page-leads" class="page">
+        <div class="page-header">
+          <h1>Leads</h1>
+          <button class="btn btn-primary" onclick="navigateTo('novo-lead')">+ Novo Lead</button>
+        </div>
+        <div class="filters-bar">
+          <input type="text" id="busca-input" class="search-input" placeholder="Buscar por nome, email, empresa..." oninput="buscarLeads()" />
+          <select id="status-filter" class="filter-select" onchange="buscarLeads()">
+            <option value="todos">Todos os status</option>
+            <option value="novo">Novo</option>
+            <option value="em_contato">Em Contato</option>
+            <option value="respondido">Respondido</option>
+            <option value="convertido">Convertido</option>
+            <option value="perdido">Perdido</option>
+          </select>
+        </div>
+        <div id="leads-table-container"></div>
+      </div>
+
+      <!-- Page: Novo Lead -->
+      <div id="page-novo-lead" class="page">
+        <div class="page-header">
+          <h1>Novo Lead</h1>
+        </div>
+        <div class="form-card">
+          <form id="form-lead" onsubmit="salvarLead(event)">
+            <input type="hidden" id="lead-id" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Nome *</label>
+                <input type="text" id="f-nome" required placeholder="Nome completo" />
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="f-email" placeholder="email@exemplo.com" />
+              </div>
+              <div class="form-group">
+                <label>Telefone</label>
+                <input type="tel" id="f-telefone" placeholder="(11) 99999-9999" />
+              </div>
+              <div class="form-group">
+                <label>Empresa</label>
+                <input type="text" id="f-empresa" placeholder="Nome da empresa" />
+              </div>
+              <div class="form-group">
+                <label>Origem</label>
+                <select id="f-origem">
+                  <option value="manual">Manual</option>
+                  <option value="site">Site</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="facebook">Facebook</option>
+                  <option value="linkedin">LinkedIn</option>
+                  <option value="indicacao">Indicação</option>
+                  <option value="email">Email</option>
+                  <option value="outro">Outro</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Status</label>
+                <select id="f-status">
+                  <option value="novo">Novo</option>
+                  <option value="em_contato">Em Contato</option>
+                  <option value="respondido">Respondido</option>
+                  <option value="convertido">Convertido</option>
+                  <option value="perdido">Perdido</option>
+                </select>
+              </div>
+              <div class="form-group form-group-full">
+                <label>Mensagem / Contexto</label>
+                <textarea id="f-mensagem" rows="4" placeholder="Contexto sobre o lead, interesse, dúvidas..."></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" onclick="cancelarFormulario()">Cancelar</button>
+              <button type="submit" class="btn btn-primary" id="btn-salvar">Salvar Lead</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Page: Detalhe do Lead -->
+      <div id="page-lead-detalhe" class="page">
+        <div class="page-header">
+          <button class="btn btn-ghost" onclick="navigateTo('leads')">← Voltar</button>
+          <div class="page-header-actions">
+            <button class="btn btn-secondary" onclick="editarLeadAtual()">Editar</button>
+            <button class="btn btn-danger" onclick="deletarLeadAtual()">Excluir</button>
+          </div>
+        </div>
+
+        <div class="lead-detail-grid">
+          <!-- Info do Lead -->
+          <div class="lead-info-card card">
+            <div class="lead-detail-header">
+              <div class="lead-avatar" id="detalhe-avatar"></div>
+              <div>
+                <h2 id="detalhe-nome"></h2>
+                <div id="detalhe-empresa" class="text-muted"></div>
+              </div>
+              <div class="status-select-wrapper">
+                <select id="detalhe-status-select" class="status-select" onchange="atualizarStatus()"></select>
+              </div>
+            </div>
+            <div class="lead-detail-info">
+              <div class="info-item">
+                <span class="info-icon">📧</span>
+                <span id="detalhe-email">—</span>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">📞</span>
+                <span id="detalhe-telefone">—</span>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">📌</span>
+                <span id="detalhe-origem">—</span>
+              </div>
+              <div class="info-item">
+                <span class="info-icon">📅</span>
+                <span id="detalhe-criado">—</span>
+              </div>
+            </div>
+            <div id="detalhe-mensagem-container" class="lead-mensagem">
+              <strong>Mensagem:</strong>
+              <p id="detalhe-mensagem"></p>
+            </div>
+          </div>
+
+          <!-- Respostas -->
+          <div class="respostas-panel">
+            <div class="card">
+              <div class="card-header">
+                <h3>Gerar Resposta com IA</h3>
+              </div>
+              <div class="ai-controls">
+                <div class="form-group">
+                  <label>Tom da resposta</label>
+                  <select id="tom-resposta" class="filter-select">
+                    <option value="profissional">Profissional</option>
+                    <option value="amigavel">Amigável</option>
+                    <option value="formal">Formal</option>
+                    <option value="descontraido">Descontraído</option>
+                    <option value="persuasivo">Persuasivo</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Instruções extras (opcional)</label>
+                  <input type="text" id="instrucoes-extras" placeholder="Ex: mencionar promoção de 20%, focar em benefício X..." />
+                </div>
+                <button class="btn btn-ai" id="btn-gerar-ia" onclick="gerarRespostaIA()">
+                  🤖 Gerar com IA
+                </button>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 1rem;">
+              <div class="card-header">
+                <h3>Resposta Manual</h3>
+              </div>
+              <div class="form-group" style="padding: 1rem;">
+                <textarea id="resposta-manual" rows="4" placeholder="Escreva sua resposta..." style="width:100%;"></textarea>
+                <button class="btn btn-primary" onclick="salvarRespostaManual()" style="margin-top:.5rem;">
+                  Salvar Resposta
+                </button>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 1rem;">
+              <div class="card-header">
+                <h3>Histórico de Respostas</h3>
+              </div>
+              <div id="respostas-lista" style="padding: 0.5rem 1rem 1rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
